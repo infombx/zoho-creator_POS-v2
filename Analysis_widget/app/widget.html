@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analysis Widget</title>
+  <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+  <link rel="stylesheet" href="widget.css" />
+</head>
+<body>
+  <section id="analysisAccessGate" class="access-gate">
+    <div class="gate-card">
+      <div class="gate-copy">
+        <span class="gate-eyebrow">Analysis Access</span>
+        <h2 id="analysisGateTitle">Checking access</h2>
+        <p id="analysisGateSubtitle">Use a POS admin email and PIN before opening the performance dashboard.</p>
+      </div>
+
+      <div class="gate-message-wrap">
+        <div id="analysisGateMessage" class="gate-message is-info">Use a POS admin email and PIN before opening the performance dashboard.</div>
+      </div>
+
+      <div class="gate-grid">
+        <div class="gate-meta-card">
+          <div class="gate-meta-label">User Name</div>
+          <div id="analysisUserName" class="gate-meta-value">-</div>
+        </div>
+        <div class="gate-meta-card">
+          <div class="gate-meta-label">Role</div>
+          <div id="analysisUserRole" class="gate-meta-value">-</div>
+        </div>
+        <div class="gate-meta-card gate-meta-card-wide">
+          <div class="gate-meta-label">Email</div>
+          <div id="analysisUserEmail" class="gate-meta-value">-</div>
+        </div>
+      </div>
+
+      <div class="gate-form-grid gate-form-grid-two">
+        <label class="field">
+          <span>POS User Email</span>
+          <input id="analysisLoginEmailInput" type="email" placeholder="admin@example.com" autocomplete="username" />
+        </label>
+      </div>
+
+      <div class="gate-form-grid">
+        <label class="field">
+          <span>POS PIN</span>
+          <input id="analysisPinInput" type="password" placeholder="Enter your PIN" autocomplete="current-password" />
+        </label>
+
+        <div class="gate-inline-actions">
+          <button id="analysisVerifyPinBtn" class="btn primary" type="button">Verify PIN</button>
+          <span id="analysisPinState" class="gate-pill is-muted">PIN not verified</span>
+        </div>
+      </div>
+
+      <div class="gate-form-grid gate-form-grid-two">
+        <label class="field">
+          <span>Terminal ID</span>
+          <input id="analysisTerminalIdInput" type="text" placeholder="ANA-TERM-001" />
+        </label>
+
+        <label class="field">
+          <span>Terminal Name</span>
+          <input id="analysisTerminalNameInput" type="text" placeholder="Analysis Console" />
+        </label>
+      </div>
+
+      <div class="gate-actions">
+        <button id="analysisStartSessionBtn" class="btn primary" type="button">Start Analysis Session</button>
+        <button id="analysisRetryBtn" class="btn" type="button">Retry Authentication</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="analysisSessionBar" class="session-bar" hidden>
+    <div class="session-copy">
+      <div class="session-title">Analysis Session Active</div>
+      <div class="session-meta">
+        <span><strong>Operator:</strong> <span id="analysisSessionActor">-</span></span>
+        <span><strong>Session:</strong> <span id="analysisSessionCode">-</span></span>
+        <span><strong>Terminal:</strong> <span id="analysisSessionTerminal">-</span></span>
+        <span><strong>Started:</strong> <span id="analysisSessionLogin">-</span></span>
+        <span><strong>Heartbeat:</strong> <span id="analysisSessionHeartbeat">Not started</span></span>
+      </div>
+    </div>
+    <div class="session-actions">
+      <button id="analysisRefreshBtn" class="btn" type="button">Refresh Data</button>
+      <button id="analysisEndSessionBtn" class="btn danger" type="button">End Session</button>
+    </div>
+  </section>
+
+  <main id="analysisPage" class="analysis-page is-hidden">
+    <header class="hero-card">
+      <div>
+        <span class="hero-eyebrow">Admin Console</span>
+        <h1>Cashier Performance Analysis</h1>
+        <p>Track daily, weekly, and monthly cashier performance, create POS users, and keep a running management journal.</p>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-chip">
+          <span class="hero-chip-label">Logged In As</span>
+          <strong id="analysisHeroActor">-</strong>
+        </div>
+        <div class="hero-chip">
+          <span class="hero-chip-label">Last Refresh</span>
+          <strong id="analysisLastRefresh">-</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="tab-shell">
+      <div class="tab-bar" role="tablist" aria-label="Analysis sections">
+        <button id="tabBtnOverview" class="tab-btn is-active" data-tab="overview" type="button">Overview</button>
+        <button id="tabBtnUsers" class="tab-btn" data-tab="users" type="button">Create User</button>
+        <button id="tabBtnJournal" class="tab-btn" data-tab="journal" type="button">Journal</button>
+      </div>
+
+      <div id="analysisStatus" class="status-banner" hidden></div>
+
+      <section id="tabOverview" class="tab-panel is-active" data-tab-panel="overview">
+        <div class="kpi-grid" id="analysisKpiGrid"></div>
+
+        <div class="section-grid section-grid-wide">
+          <article class="panel-card">
+            <div class="panel-card__header split-header">
+              <div>
+                <h2>Cashier Leaderboard</h2>
+                <p>Only cashier profiles are included. Admin transactions are excluded.</p>
+              </div>
+              <div class="pill-group" id="analysisPeriodControls">
+                <button class="pill-btn is-active" data-period="daily" type="button">Daily</button>
+                <button class="pill-btn" data-period="weekly" type="button">Weekly</button>
+                <button class="pill-btn" data-period="monthly" type="button">Monthly</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Cashier</th>
+                    <th>Transactions</th>
+                    <th>Sales</th>
+                    <th>Average Ticket</th>
+                    <th>Cash</th>
+                    <th>Card</th>
+                    <th>Last Sale</th>
+                  </tr>
+                </thead>
+                <tbody id="analysisLeaderboardBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <h2>Top Cashiers</h2>
+                <p>The current view updates when you switch daily, weekly, or monthly.</p>
+              </div>
+            </div>
+            <div id="analysisBars" class="bar-list"></div>
+          </article>
+        </div>
+
+        <div class="section-grid">
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <h2>Cashier Focus</h2>
+                <p>Pick a cashier from the leaderboard to inspect their current performance snapshot.</p>
+              </div>
+            </div>
+            <div id="analysisCashierFocus" class="focus-card"></div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <h2>Recent Successful Transactions</h2>
+                <p>Latest completed sales tied to cashier profiles.</p>
+              </div>
+            </div>
+            <div class="table-wrap compact">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Cashier</th>
+                    <th>Transaction</th>
+                    <th>Method</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="analysisRecentTransactionsBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tabUsers" class="tab-panel" data-tab-panel="users" hidden>
+        <div class="section-grid">
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <h2 id="userFormHeading">Create POS User</h2>
+                <p id="userFormSubtitle">Create a new admin or cashier profile directly from this widget.</p>
+              </div>
+            </div>
+
+            <form id="analysisCreateUserForm" class="stack-form">
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Display Name</span>
+                  <input id="createUserDisplayName" name="display_name" type="text" placeholder="Jane Doe" required />
+                </label>
+                <label class="field">
+                  <span>POS User Email</span>
+                  <input id="createUserEmail" name="email" type="email" placeholder="jane@example.com" required />
+                </label>
+                <label class="field">
+                  <span>Role</span>
+                  <select id="createUserRole" name="role">
+                    <option value="CASHIER">Cashier</option>
+                    <option value="ADMIN">Admin</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Default Currency</span>
+                  <select id="createUserCurrency" name="currency">
+                    <option value="MUR">MUR</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Created At</span>
+                  <input id="createUserCreatedAt" name="created_at" type="text" placeholder="dd-MMM-yyyy HH:mm:ss" />
+                </label>
+                <label class="field">
+                  <span>Updated At</span>
+                  <input id="createUserUpdatedAt" name="updated_at" type="text" placeholder="dd-MMM-yyyy HH:mm:ss" />
+                </label>
+                <label class="field">
+                  <span>Max Discount Without Override</span>
+                  <input id="createUserMaxDiscountWithoutOverride" name="max_discount_without_override" type="number" step="0.01" placeholder="0.00" />
+                </label>
+                <label class="field">
+                  <span>Max Discount Percent</span>
+                  <input id="createUserMaxDiscountPercent" name="max_discount_percent" type="number" step="0.01" placeholder="0.00" />
+                </label>
+                <label class="field">
+                  <span>POS PIN Hash</span>
+                  <input id="createUserPinHash" name="pos_pin_hash" type="text" placeholder="Enter POS PIN hash" />
+                </label>
+                <label class="field">
+                  <span>Admin QR Value</span>
+                  <input id="createUserAdminQrValue" name="admin_qr_value" type="text" placeholder="Admin QR value" />
+                </label>
+                <label class="field checkbox-field">
+                  <input id="createUserActive" name="is_active" type="checkbox" checked />
+                  <span>Profile is active</span>
+                </label>
+                <label class="field checkbox-field">
+                  <input id="createUserCanLogin" name="can_login_pos" type="checkbox" checked />
+                  <span>Can log into POS</span>
+                </label>
+                <label class="field checkbox-field">
+                  <input id="createUserPinEnabled" name="pin_enabled" type="checkbox" checked />
+                  <span>PIN enabled</span>
+                </label>
+                <label class="field checkbox-field">
+                  <input id="createUserCanApplyDiscount" name="can_apply_discount" type="checkbox" />
+                  <span>Can apply discount</span>
+                </label>
+                <label class="field checkbox-field">
+                  <input id="createUserCanOverrideClearCart" name="can_override_clear_cart" type="checkbox" />
+                  <span>Can override clear cart</span>
+                </label>
+              </div>
+
+              <label class="field field-wide">
+                <span>Notes</span>
+                <textarea id="createUserNotes" name="notes" rows="5" placeholder="Optional internal notes about this user"></textarea>
+              </label>
+
+              <div class="form-actions">
+                <button id="createUserSubmitBtn" class="btn primary" type="submit">Create User</button>
+                <button id="createUserResetBtn" class="btn" type="button">Reset</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <h2>Current POS Users</h2>
+                <p>Quick view of all configured admin and cashier profiles.</p>
+              </div>
+            </div>
+            <div class="table-wrap compact">
+              <table class="data-table compact">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Active</th>
+                    <th>Can Login</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="analysisUsersBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tabJournal" class="tab-panel" data-tab-panel="journal" hidden>
+        <div class="section-grid">
+          <article class="panel-card">
+            <div class="panel-card__header">
+              <div>
+                <h2>Performance Journal</h2>
+                <p>Keep private management notes or performance comments for a cashier.</p>
+              </div>
+            </div>
+
+            <form id="analysisJournalForm" class="stack-form">
+              <div class="form-grid two-col">
+                <label class="field">
+                  <span>Entry Title</span>
+                  <input id="journalTitle" name="title" type="text" placeholder="Closing discipline review" required />
+                </label>
+                <label class="field">
+                  <span>Entry Type</span>
+                  <select id="journalEntryType" name="entry_type">
+                    <option value="Cashier Review">Cashier Review</option>
+                    <option value="Personal Journal">Personal Journal</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Period</span>
+                  <select id="journalPeriodType" name="period_type">
+                    <option value="Daily">Daily</option>
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                    <option value="General">General</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Cashier (optional)</span>
+                  <select id="journalCashierSelect" name="cashier">
+                    <option value="">No cashier selected</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="field field-wide">
+                <span>Note</span>
+                <textarea id="journalNote" name="note" rows="6" placeholder="Write your performance note here..." required></textarea>
+              </label>
+
+              <div id="journalSetupHint" class="callout warning" hidden>
+                The journal form/report is not available yet. Follow the setup checklist I give you after upload so this section can save entries.
+              </div>
+
+              <div class="form-actions">
+                <button class="btn primary" type="submit">Save Journal Entry</button>
+                <button id="journalResetBtn" class="btn" type="button">Reset</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-card__header split-header">
+              <div>
+                <h2>Recent Journal Entries</h2>
+                <p>Latest notes saved from this analysis console.</p>
+              </div>
+              <select id="journalFilterSelect" class="filter-select">
+                <option value="all">All entries</option>
+                <option value="Cashier Review">Cashier reviews</option>
+                <option value="Personal Journal">Personal journal</option>
+              </select>
+            </div>
+            <div id="analysisJournalList" class="journal-list"></div>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+  <script src="widget.js"></script>
+  <script src="analysis-session.js"></script>
+</body>
+</html>

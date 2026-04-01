@@ -1,0 +1,21 @@
+{
+  "service": "CREATOR",
+  "plugin_name": "POS Widget",
+  "plugin_description": "Session-aware POS widget for MetaBox Technology",
+  "plugin_version": "1.0.0",
+  "widget_type": "internal",
+  "cspDomains": {
+    "connect-src": [
+      "https://project-rainfall-915033634.development.catalystserverless.com"
+    ]
+  },
+  "config": [],
+  "widgets": [
+    {
+      "widget_name": "POS Widget",
+      "widget_description": "POS system panel",
+      "widget_html": "widget.html",
+      "icon": "logo.png"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "service": "CREATOR",
+  "plugin_name": "Inventory Widget",
+  "plugin_description": "POS Inventory modern dashboard for Products/All_Products",
+  "plugin_version": "1.0.3",
+  "widget_type": "internal",
+  "cspDomains": {
+    "connect-src": [
+      "https://project-rainfall-915033634.development.catalystserverless.com"
+    ]
+  },
+  "config": [],
+  "widgets": [
+    {
+      "widget_name": "Inventory",
+      "widget_description": "Inventory dashboard",
+      "widget_html": "widget.html",
+      "icon": "logo.png"
+    }
+  ]
+}

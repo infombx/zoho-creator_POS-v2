@@ -1,0 +1,246 @@
+.transactions-page {
+  display: grid;
+  gap: 14px;
+}
+
+.transactions-page__hero,
+.transactions-opening-card,
+.transactions-panel,
+.transactions-kpi,
+.transactions-receipt-card {
+  background: #f8fbff;
+  border: 1px solid #d2e0f4;
+  border-radius: 14px;
+}
+
+.transactions-page__hero {
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.transactions-page__hero h2,
+.transactions-panel__header h3,
+.transactions-opening-card h3 {
+  margin: 0;
+  color: #153f79;
+}
+
+.transactions-page__hero p,
+.transactions-panel__header p,
+.transactions-opening-card p {
+  margin: 6px 0 0;
+  color: #51637d;
+  font-size: 14px;
+}
+
+.transactions-page__hero-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.transactions-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #c8d9ef;
+  color: #234b85;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.transactions-opening-card {
+  padding: 16px 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.transactions-opening-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.transactions-opening-controls .input {
+  width: 220px;
+}
+
+.transactions-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.transactions-kpi {
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+}
+
+.transactions-kpi span {
+  color: #4c5d76;
+  font-size: 13px;
+}
+
+.transactions-kpi strong {
+  color: #133c73;
+  font-size: 24px;
+}
+
+.transactions-kpi small {
+  color: #667892;
+  font-size: 12px;
+}
+
+.transactions-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(320px, 1fr);
+  gap: 14px;
+}
+
+.transactions-panel {
+  padding: 16px 18px;
+}
+
+.transactions-panel__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.transactions-table-wrap {
+  overflow-x: auto;
+}
+
+.transactions-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.transactions-table th,
+.transactions-table td {
+  padding: 11px 10px;
+  border-bottom: 1px solid #dce6f5;
+  text-align: left;
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.transactions-table th {
+  color: #44607f;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.transactions-method {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.transactions-method--cash {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.transactions-method--card {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.transactions-empty {
+  padding: 24px;
+  border: 1px dashed #c6d5ea;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #5b6b83;
+  text-align: center;
+}
+
+.transactions-receipt-card {
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.transactions-receipt-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: #1a3c72;
+}
+
+.transactions-receipt-card__top strong {
+  font-size: 18px;
+}
+
+.transactions-receipt-card__meta {
+  color: #55667f;
+  font-size: 13px;
+}
+
+.transactions-receipt-card__lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.transactions-receipt-card__lines li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: flex-start;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #d4deed;
+  color: #31455f;
+  font-size: 13px;
+}
+
+.transactions-receipt-card__lines b {
+  color: #183964;
+}
+
+.transactions-receipt-card__summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  color: #183964;
+}
+
+@media (max-width: 1080px) {
+  .transactions-kpi-grid,
+  .transactions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .transactions-kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .transactions-opening-controls .input {
+    width: 100%;
+  }
+}

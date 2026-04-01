@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Widget Catalog</title>
+  <script src="https://js.zohostatic.com/creator/widgets/version/1.0/widgetsdk-min.js"></script>
+  <link rel="stylesheet" href="./base.css" />
+  <link rel="stylesheet" href="./pos.css" />
+  <link rel="stylesheet" href="./transactions.css" />
+  <link rel="stylesheet" href="./reports.css" />
+  <link rel="stylesheet" href="./settings.css" />
+</head>
+<body>
+  <div class="widget-root">
+    <section class="card status-card">
+      <div>
+        <h1 class="status-title">POS Widget Catalog</h1>
+        <p class="status-subtitle">
+          Session-aware POS shell with receipts, transaction history, reports, and settings.
+        </p>
+      </div>
+      <div class="status-meta">
+        <div><b>Status:</b> <span class="status-pill" id="statusValue">loading</span></div>
+        <div><b>Operator Email:</b> <span id="actorEmailValue">-</span></div>
+        <div><b>API Base URL:</b> <span id="baseUrlText">-</span></div>
+        <div><b>Heartbeat Interval:</b> <span id="heartbeatIntervalText">-</span></div>
+      </div>
+    </section>
+
+    <section id="errorBanner" class="banner banner-error" hidden>
+      <span id="errorText"></span>
+      <button id="dismissErrorBtn" class="banner-close" type="button" aria-label="Dismiss error">x</button>
+    </section>
+
+    <section id="warningBanner" class="banner banner-warning" hidden>
+      <span id="warningText"></span>
+      <button id="dismissWarningBtn" class="banner-close" type="button" aria-label="Dismiss warning">x</button>
+    </section>
+
+    <section id="loadingPanel" class="card state-panel" hidden>
+      <h2 class="panel-title">Loading</h2>
+      <p class="panel-text">Authenticating current user and preparing POS shell...</p>
+    </section>
+
+    <section id="unauthorizedPanel" class="card state-panel" hidden>
+      <h2 class="panel-title">Unauthorized</h2>
+      <p id="unauthorizedMessage" class="panel-text">You are not authorized to use this POS widget.</p>
+      <div class="action-row">
+        <button id="retryAuthBtn" type="button" class="btn btn-secondary">Retry Authentication</button>
+      </div>
+    </section>
+
+    <section id="preSessionPanel" class="card state-panel" hidden>
+      <h2 class="panel-title">Ready To Start Session</h2>
+      <p id="preSessionHint" class="panel-text">Enter terminal details and start the session.</p>
+
+      <div class="mode-panel">
+        <div class="mode-title">PIN Authentication</div>
+        <div id="pinAuthHint" class="field-hint">Enter email and PIN, then verify before starting a session.</div>
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="loginEmailInput">Login Email</label>
+            <input id="loginEmailInput" class="input" type="email" placeholder="user@example.com" autocomplete="username" />
+          </div>
+          <div>
+            <label class="field-label" for="pinInput">POS PIN</label>
+            <input id="pinInput" class="input" type="password" placeholder="Enter PIN" autocomplete="current-password" inputmode="numeric" />
+          </div>
+        </div>
+        <div class="action-row action-row-inline">
+          <button id="verifyPinBtn" type="button" class="btn btn-secondary">Verify PIN</button>
+          <span id="pinVerificationState" class="pin-state">PIN not verified</span>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item"><b>User Name</b><span id="preUserName">-</span></div>
+        <div class="info-item"><b>User Role</b><span id="preUserRole">-</span></div>
+        <div class="info-item"><b>User Email</b><span id="preUserEmail">-</span></div>
+        <div class="info-item"><b>Start Mode</b><span id="preStartModeValue">SELF_LOGIN</span></div>
+      </div>
+
+      <div id="adminStartModePanel" class="mode-panel" hidden>
+        <div class="mode-title">Admin Session Mode</div>
+        <div class="mode-options">
+          <label class="mode-option">
+            <input id="startForSelfOption" type="radio" name="adminStartMode" value="self" checked />
+            <span>Start session for myself</span>
+          </label>
+          <label class="mode-option">
+            <input id="startForCashierOption" type="radio" name="adminStartMode" value="assisted" />
+            <span>Start session for a cashier</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="cashierSelectGroup" class="form-grid" hidden>
+        <div>
+          <label class="field-label" for="targetCashierSelect">Target Cashier</label>
+          <select id="targetCashierSelect" class="input"></select>
+          <div id="cashierSourceHint" class="field-hint"></div>
+        </div>
+      </div>
+
+      <div id="adminReasonGroup" class="form-grid" hidden>
+        <div>
+          <label class="field-label" for="adminAccessReasonInput">Admin Access Reason (required)</label>
+          <textarea
+            id="adminAccessReasonInput"
+            class="input textarea"
+            rows="3"
+            placeholder="Explain why admin-assisted access is needed"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="terminalIdInput">Terminal ID</label>
+          <input id="terminalIdInput" class="input" type="text" placeholder="e.g. POS-TERM-001" />
+        </div>
+        <div>
+          <label class="field-label" for="terminalNameInput">Terminal Name</label>
+          <input id="terminalNameInput" class="input" type="text" placeholder="e.g. Front Desk POS" />
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="startSessionBtn" type="button" class="btn btn-primary">Start Session</button>
+      </div>
+    </section>
+
+    <section id="sessionShellPanel" class="card shell-card" hidden>
+      <header class="shell-topbar">
+        <div class="operator-block">
+          <div class="operator-name" id="shellOperatorName">-</div>
+          <div class="operator-email" id="shellOperatorEmail">-</div>
+          <div class="operator-meta">
+            <span class="shell-chip" id="shellSessionStatus">session_active</span>
+            <span class="shell-chip" id="shellSessionMode">Mode: -</span>
+            <span id="shellCashierIdentity">Cashier Session: -</span>
+            <span id="shellActorIdentity">Admin Assisting: -</span>
+            <span id="shellSessionCode">Session: -</span>
+            <span id="shellTerminalInfo">Terminal: -</span>
+            <span id="shellHeartbeatInfo">Heartbeat: -</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <label class="field-label field-label-light" for="endMethodInput">End Method</label>
+          <input id="endMethodInput" class="input input-compact" type="text" value="USER_LOGOUT" />
+          <button id="endSessionBtn" type="button" class="btn btn-danger">End Session</button>
+        </div>
+      </header>
+
+      <nav class="shell-nav">
+        <button class="nav-btn is-active" data-tab="pos" type="button">POS</button>
+        <button class="nav-btn" data-tab="transactions" type="button">Transactions</button>
+        <button class="nav-btn" data-tab="reports" type="button">Sales Reports</button>
+        <button class="nav-btn" data-tab="settings" type="button">Settings</button>
+      </nav>
+
+      <main class="shell-content">
+        <section id="page-pos" class="shell-page"></section>
+        <section id="page-transactions" class="shell-page" hidden></section>
+        <section id="page-reports" class="shell-page" hidden></section>
+        <section id="page-settings" class="shell-page" hidden></section>
+      </main>
+    </section>
+
+    <section id="errorPanel" class="card state-panel" hidden>
+      <h2 class="panel-title">Error</h2>
+      <p id="errorPanelMessage" class="panel-text">Unexpected error.</p>
+      <div class="action-row">
+        <button id="retryErrorBtn" type="button" class="btn btn-secondary">Retry Widget Bootstrap</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./api.js"></script>
+  <script src="./auth.js"></script>
+  <script src="./vendor/zxing-browser.min.js"></script>
+  <script src="./pos-runtime.js"></script>
+  <script src="./pos.js"></script>
+  <script src="./transactions.js"></script>
+  <script src="./reports.js"></script>
+  <script src="./settings.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
